@@ -1,0 +1,4 @@
+# Los scripts de Bash deben tener saltos de l?nea LF (estilo Linux) o fallan
+*.sh          text eol=lf
+.githooks/*   text eol=lf
+Makefile      text eol=lf

@@ -1,0 +1,28 @@
+# Levanta todo en local con:  docker compose up -d
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: rutalocal
+      POSTGRES_PASSWORD: rutalocal
+      POSTGRES_DB: rutalocal
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: [mongodata:/data/db]
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://rutalocal:rutalocal@postgres:5432/rutalocal
+      MONGO_URL: mongodb://mongo:27017/rutalocal
+    ports: ["3000:3000"]
+    depends_on: [postgres, mongo]
+
+volumes:
+  pgdata:
+  mongodata:

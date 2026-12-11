@@ -1,0 +1,38 @@
+# GitHub Actions: corre en cada Pull Request y en cada push a main.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: rutalocal
+          POSTGRES_PASSWORD: rutalocal
+          POSTGRES_DB: rutalocal
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://rutalocal:rutalocal@localhost:5432/rutalocal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+        working-directory: backend
+      - run: npm run migrate
+        working-directory: backend
+      - run: npm test
+        working-directory: backend
+      - name: Compilar herramientas en C
+        run: make -C c-tools test
+
+  # EJERCICIO (fase 9): añade un job "deploy-staging" que, al hacer push a main,
+  # entre por SSH a tu EC2 de staging y ejecute scripts/deploy.sh.
+  # Guarda la llave SSH en GitHub → Settings → Secrets → Actions.

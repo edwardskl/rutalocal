@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Git hook: se ejecuta antes de cada commit. Actívalo con:
+#   git config core.hooksPath .githooks
+set -e
+
+if git diff --cached --name-only | grep -qE '(^|/)\.env$'; then
+  echo "✖ Estás intentando subir un archivo .env con secretos. Commit cancelado."
+  exit 1
+fi
+
+echo "→ Corriendo tests antes del commit..."
+(cd backend && npm test --silent)
