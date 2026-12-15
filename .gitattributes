@@ -1,4 +1,5 @@
-# Los scripts de Bash deben tener saltos de l?nea LF (estilo Linux) o fallan
-*.sh          text eol=lf
-.githooks/*   text eol=lf
-Makefile      text eol=lf
+# Todo el texto con saltos de l?nea LF (estilo Linux). Evita problemas al correr scripts en Docker/EC2
+# y los avisos "LF will be replaced by CRLF" en Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary

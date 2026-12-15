@@ -1,0 +1,136 @@
+/* Variables CSS: cambiamos solo estos valores para el tema oscuro */
+:root {
+  --fondo: #f8fafc;
+  --superficie: #ffffff;
+  --texto: #0f172a;
+  --texto-suave: #64748b;
+  --borde: #e2e8f0;
+  --primario: #2563eb;
+  --dorado: #f59e0b;
+  --peligro: #dc2626;
+  --radio: 10px;
+  --alto-barra: 56px;
+  color-scheme: light;
+}
+
+[data-tema='oscuro'] {
+  --fondo: #0f172a;
+  --superficie: #1e293b;
+  --texto: #e2e8f0;
+  --texto-suave: #94a3b8;
+  --borde: #334155;
+  --primario: #60a5fa;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+a { color: var(--primario); }
+h1 { font-size: 1.5rem; margin-top: 0; }
+
+/* ───── Barra superior (flexbox) ───── */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--alto-barra);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1rem;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+}
+.barra nav { display: flex; align-items: center; gap: 1rem; }
+.barra nav a { text-decoration: none; color: var(--texto); }
+.barra nav a.router-link-exact-active { color: var(--primario); font-weight: 600; }
+.logo { font-weight: 700; font-size: 1.1rem; text-decoration: none; color: var(--texto); }
+
+/* ───── Botones y formularios ───── */
+button, .boton {
+  display: inline-block;
+  padding: .5rem 1rem;
+  border: none;
+  border-radius: var(--radio);
+  background: var(--primario);
+  color: white !important;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.secundario, .boton.secundario { background: var(--borde); color: var(--texto) !important; }
+button.peligro { background: var(--peligro); }
+button.enlace { background: none; color: var(--texto) !important; padding: 0; }
+
+input, select, textarea {
+  width: 100%;
+  padding: .5rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+}
+.barra select { width: auto; }
+
+.formulario { display: flex; flex-direction: column; gap: .75rem; }
+.formulario label { display: flex; flex-direction: column; gap: .25rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.error { color: var(--peligro); }
+.aviso { color: var(--texto-suave); font-style: italic; }
+.exito { color: #16a34a; font-weight: 600; }
+.insignia { color: var(--dorado); font-weight: 600; font-size: .85rem; }
+
+/* ───── Página del mapa (CSS grid) ───── */
+.mapa-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr; /* panel fijo + mapa que ocupa el resto */
+  height: calc(100vh - var(--alto-barra));
+}
+.panel { overflow-y: auto; padding: 1rem; border-right: 1px solid var(--borde); background: var(--superficie); }
+.filtros { display: flex; gap: .5rem; margin-bottom: 1rem; }
+.filtros button { white-space: nowrap; }
+
+.mapa { width: 100%; height: 100%; min-height: 300px; }
+.mapa-chico { height: 320px; border-radius: var(--radio); overflow: hidden; }
+
+.lista { list-style: none; padding: 0; margin: 0; }
+.lista li { display: flex; gap: .75rem; padding: .75rem; border-radius: var(--radio); cursor: pointer; }
+.lista li:hover { background: var(--fondo); }
+.lista li.destacado { border-left: 4px solid var(--dorado); }
+.lista li div { display: flex; flex-direction: column; }
+.lista img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+.lista small { color: var(--texto-suave); }
+
+/* ───── Páginas de contenido ───── */
+.contenido { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem; }
+.angosto { max-width: 420px; }
+.dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+.detalle .foto { width: 100%; max-height: 320px; object-fit: cover; border-radius: var(--radio); }
+.resenas { list-style: none; padding: 0; }
+.resenas li { padding: .75rem 0; border-bottom: 1px solid var(--borde); }
+
+.tarjetas { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.tarjetas li { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; }
+.tarjetas img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; }
+.tarjetas h3 { margin: .5rem 0 .25rem; }
+
+/* ───── Responsive ─────
+   EJERCICIO (Fase 3): abre la app en Chrome DevTools con el "modo dispositivo" (Ctrl+Shift+M)
+   y elige un celular. El panel de 340px y las dos columnas no caben.
+   Escribe aquí una media query para pantallas de menos de 768px que:
+     1. En .mapa-layout, apile el panel ENCIMA del mapa (una sola columna; dale altura al mapa).
+     2. En .dos-columnas, ponga el formulario y el mapa uno debajo del otro.
+     3. En .barra nav, reduzca el espacio entre enlaces.
+   Pista: @media (max-width: 768px) { ... } y grid-template-columns: 1fr;
+*/

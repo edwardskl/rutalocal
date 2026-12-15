@@ -7,6 +7,7 @@ import nodemailer from 'nodemailer';
 import { config } from '../config.js';
 
 let transporte;
+let simulado = false;
 
 function obtenerTransporte() {
   if (transporte) return transporte;
@@ -17,6 +18,7 @@ function obtenerTransporte() {
     });
   } else {
     transporte = nodemailer.createTransport({ jsonTransport: true }); // no envía nada
+    simulado = true;
   }
   return transporte;
 }
@@ -28,7 +30,7 @@ export async function enviarCorreo({ para, asunto, texto }) {
     subject: asunto,
     text: texto,
   });
-  if (!config.smtp.usuario) {
+  if (simulado) {
     console.log(`📧 [correo simulado] para: ${para} | asunto: ${asunto}`);
   }
   return info;

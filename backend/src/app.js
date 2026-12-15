@@ -101,6 +101,12 @@ function registrarPeticiones(req, res, next) {
 // Express 5 atrapa los errores de funciones async y los manda aquí
 // eslint-disable-next-line no-unused-vars
 function manejarErrores(err, req, res, next) {
+  // Errores de un servicio externo (Stripe, S3...) → 502 Bad Gateway: "el de atrás falló, no tú".
+  // Si pasáramos tal cual el 401 de Stripe, el frontend creería que TU sesión es inválida.
+  if (err.type?.startsWith?.('Stripe') || err.$metadata) {
+    console.error(`✖ servicio externo: ${err.message}`);
+    return res.status(502).json({ error: `Error del servicio externo: ${err.message}` });
+  }
   const status = err.status ?? err.statusCode ?? 500;
   if (status >= 500 && status !== 503) console.error(err); // 500 Internal Server Error: es culpa nuestra, hay que verlo
   res.status(status).json({ error: status >= 500 && status !== 503 ? 'Error interno del servidor' : err.message });
