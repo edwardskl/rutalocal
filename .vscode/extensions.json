@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "Vue.volar",
+    "ms-vscode.cpptools",
+    "ms-azuretools.vscode-docker",
+    "bruno-api-client.bruno",
+    "github.vscode-github-actions"
+  ]
+}

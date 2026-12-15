@@ -1,0 +1,12 @@
+# Caddy: recibe el tráfico de internet en el puerto 443 (HTTPS) y lo pasa a la app.
+{$DOMINIO} {
+	encode gzip
+	reverse_proxy app:3000
+
+	header {
+		# HTTP headers de seguridad
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+}

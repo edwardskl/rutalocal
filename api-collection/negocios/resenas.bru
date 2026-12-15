@@ -1,0 +1,15 @@
+meta {
+  name: Reseñas
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/negocios/1/resenas
+  body: none
+  auth: none
+}
+
+docs {
+  503 si MongoDB no está configurado.
+}

@@ -1,0 +1,15 @@
+# Tareas programadas del servidor (Fase 8). Instálalas con:  crontab -e
+# y pega estas líneas (ajusta la ruta si tu proyecto no está en /home/ubuntu/rutalocal).
+#
+# Formato:  minuto  hora  día-del-mes  mes  día-de-la-semana   comando
+#           ┬       ┬     ┬            ┬    ┬
+#           0-59    0-23  1-31         1-12 0-7 (0 y 7 = domingo)
+# Prueba tus expresiones en https://crontab.guru
+#
+# OJO: cron usa la zona horaria del servidor (en EC2 suele ser UTC). 9:00 UTC = 3:00 en CDMX.
+
+# Respaldo de la base de datos todos los días a las 9:00 UTC
+0 9 * * * /home/ubuntu/rutalocal/scripts/backup-db.sh >> /home/ubuntu/backup.log 2>&1
+
+# Resumen semanal por correo a los dueños: lunes a las 15:00 UTC (9:00 en CDMX)
+0 15 * * 1 cd /home/ubuntu/rutalocal && docker compose exec -T app node src/cli/resumen-semanal.js >> /home/ubuntu/resumen.log 2>&1

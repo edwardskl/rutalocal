@@ -1,0 +1,21 @@
+meta {
+  name: Editar
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/negocios/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "descripcion": "Nueva descripción"
+  }
+}
+
+docs {
+  Solo el dueño: si no, 403.
+}

@@ -3,10 +3,18 @@
 #   git config core.hooksPath .githooks
 set -e
 
+# 1. Nunca subir secretos
 if git diff --cached --name-only | grep -qE '(^|/)\.env$'; then
   echo "✖ Estás intentando subir un archivo .env con secretos. Commit cancelado."
   exit 1
 fi
+if git diff --cached -U0 | grep -qE '^\+.*(sk_live_[0-9a-zA-Z]{10,}|AKIA[0-9A-Z]{16})'; then
+  echo "✖ Parece que tu cambio incluye una llave secreta (Stripe live o AWS). Commit cancelado."
+  exit 1
+fi
 
-echo "→ Corriendo tests antes del commit..."
-(cd backend && npm test --silent)
+# 2. Tests del backend, solo si cambió algo del backend
+if git diff --cached --name-only | grep -q '^backend/'; then
+  echo "→ Corriendo tests del backend..."
+  (cd backend && npm test --silent)
+fi

@@ -1,0 +1,78 @@
+{
+  "nav": {
+    "mapa": "Map",
+    "misNegocios": "My businesses",
+    "entrar": "Log in",
+    "registrarse": "Sign up",
+    "salir": "Log out",
+    "tema": "Toggle theme"
+  },
+  "categorias": {
+    "todas": "All categories",
+    "cafe": "Coffee",
+    "restaurante": "Restaurant",
+    "tienda": "Shop",
+    "servicios": "Services",
+    "otro": "Other"
+  },
+  "mapa": {
+    "titulo": "Businesses near you",
+    "cercaDeMi": "Near me",
+    "verTodos": "Show all",
+    "sinResultados": "No businesses to show.",
+    "distancia": "{km} km away",
+    "destacado": "Featured",
+    "verDetalle": "See details",
+    "sinUbicacion": "We couldn't get your location."
+  },
+  "negocio": {
+    "resenas": "Reviews",
+    "promedio": "{promedio} out of 5 ({total} reviews)",
+    "sinResenas": "No reviews yet.",
+    "resenasNoDisponibles": "Reviews are unavailable (is MongoDB running?).",
+    "escribirResena": "Write a review",
+    "estrellas": "Stars",
+    "comentario": "Comment",
+    "publicar": "Post",
+    "iniciaSesionParaResenar": "Log in to leave a review.",
+    "noEncontrado": "This business doesn't exist."
+  },
+  "auth": {
+    "correo": "Email",
+    "password": "Password",
+    "idioma": "Email language",
+    "entrar": "Log in",
+    "crearCuenta": "Create account",
+    "noTienesCuenta": "Don't have an account?",
+    "yaTienesCuenta": "Already have an account?",
+    "minimoPassword": "At least 8 characters"
+  },
+  "misNegocios": {
+    "titulo": "My businesses",
+    "nuevo": "Add a business",
+    "nombre": "Name",
+    "categoria": "Category",
+    "descripcion": "Description",
+    "ubicacion": "Location",
+    "clicEnMapa": "Click on the map to choose the location.",
+    "guardar": "Save",
+    "cancelar": "Cancel",
+    "editar": "Edit",
+    "borrar": "Delete",
+    "confirmarBorrar": "Are you sure you want to delete this business?",
+    "destacar": "Feature for 30 days",
+    "destacadoHasta": "Featured until {fecha}",
+    "subirFoto": "Upload photo",
+    "subiendo": "Uploading…",
+    "visitas": "No visits this week | 1 visit this week | {n} visits this week",
+    "vacio": "You don't have any businesses yet. Add your first one!",
+    "pagoOk": "Thanks for your payment! Your business will be featured in a few seconds.",
+    "pagoCancelado": "Payment was cancelled. You were not charged."
+  },
+  "general": {
+    "cargando": "Loading…",
+    "error": "Something went wrong: {mensaje}",
+    "noEncontrada": "This page doesn't exist.",
+    "volver": "Back to the map"
+  }
+}

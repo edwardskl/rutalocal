@@ -1,0 +1,78 @@
+{
+  "nav": {
+    "mapa": "Mapa",
+    "misNegocios": "Mis negocios",
+    "entrar": "Entrar",
+    "registrarse": "Registrarse",
+    "salir": "Salir",
+    "tema": "Cambiar tema"
+  },
+  "categorias": {
+    "todas": "Todas las categorías",
+    "cafe": "Café",
+    "restaurante": "Restaurante",
+    "tienda": "Tienda",
+    "servicios": "Servicios",
+    "otro": "Otro"
+  },
+  "mapa": {
+    "titulo": "Negocios cerca de ti",
+    "cercaDeMi": "Cerca de mí",
+    "verTodos": "Ver todos",
+    "sinResultados": "No hay negocios que mostrar.",
+    "distancia": "a {km} km",
+    "destacado": "Destacado",
+    "verDetalle": "Ver detalle",
+    "sinUbicacion": "No pudimos obtener tu ubicación."
+  },
+  "negocio": {
+    "resenas": "Reseñas",
+    "promedio": "{promedio} de 5 ({total} reseñas)",
+    "sinResenas": "Todavía no hay reseñas.",
+    "resenasNoDisponibles": "Las reseñas no están disponibles (¿MongoDB está encendido?).",
+    "escribirResena": "Escribe una reseña",
+    "estrellas": "Estrellas",
+    "comentario": "Comentario",
+    "publicar": "Publicar",
+    "iniciaSesionParaResenar": "Inicia sesión para dejar una reseña.",
+    "noEncontrado": "Este negocio no existe."
+  },
+  "auth": {
+    "correo": "Correo",
+    "password": "Contraseña",
+    "idioma": "Idioma de los correos",
+    "entrar": "Entrar",
+    "crearCuenta": "Crear cuenta",
+    "noTienesCuenta": "¿No tienes cuenta?",
+    "yaTienesCuenta": "¿Ya tienes cuenta?",
+    "minimoPassword": "Mínimo 8 caracteres"
+  },
+  "misNegocios": {
+    "titulo": "Mis negocios",
+    "nuevo": "Agregar un negocio",
+    "nombre": "Nombre",
+    "categoria": "Categoría",
+    "descripcion": "Descripción",
+    "ubicacion": "Ubicación",
+    "clicEnMapa": "Haz clic en el mapa para elegir la ubicación.",
+    "guardar": "Guardar",
+    "cancelar": "Cancelar",
+    "editar": "Editar",
+    "borrar": "Borrar",
+    "confirmarBorrar": "¿Seguro que quieres borrar este negocio?",
+    "destacar": "Destacar 30 días",
+    "destacadoHasta": "Destacado hasta el {fecha}",
+    "subirFoto": "Subir foto",
+    "subiendo": "Subiendo…",
+    "visitas": "Sin visitas esta semana | 1 visita esta semana | {n} visitas esta semana",
+    "vacio": "Todavía no tienes negocios. ¡Agrega el primero!",
+    "pagoOk": "¡Gracias por tu pago! En unos segundos tu negocio aparecerá como destacado.",
+    "pagoCancelado": "El pago se canceló. No se hizo ningún cargo."
+  },
+  "general": {
+    "cargando": "Cargando…",
+    "error": "Algo salió mal: {mensaje}",
+    "noEncontrada": "Esta página no existe.",
+    "volver": "Volver al mapa"
+  }
+}

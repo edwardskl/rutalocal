@@ -1,12 +1,17 @@
-# GitHub Actions: corre en cada Pull Request y en cada push a main.
+# GitHub Actions (Fases 1 y 9)
+#   - En cada Pull Request: tests del backend, migraciones en Postgres real, build del frontend y C.
+#   - Push a main:          lo anterior + despliegue automático a STAGING.
+#   - Tag v1.2.3:           lo anterior + despliegue a PRODUCCIÓN (con aprobación manual).
 name: CI
+
 on:
   pull_request:
   push:
     branches: [main]
+    tags: ['v*']
 
 jobs:
-  test:
+  backend:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -15,24 +20,87 @@ jobs:
           POSTGRES_USER: rutalocal
           POSTGRES_PASSWORD: rutalocal
           POSTGRES_DB: rutalocal
-        ports: ["5432:5432"]
+        ports: ['5432:5432']
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
-    env:
-      DATABASE_URL: postgres://rutalocal:rutalocal@localhost:5432/rutalocal
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-        working-directory: backend
-      - run: npm run migrate
-        working-directory: backend
-      - run: npm test
-        working-directory: backend
-      - name: Compilar herramientas en C
-        run: make -C c-tools test
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Tests (PostgreSQL en memoria con PGlite)
+        run: npm test
+      - name: Migraciones contra un PostgreSQL real
+        run: npm run migrate
+        env:
+          DATABASE_URL: postgres://rutalocal:rutalocal@localhost:5432/rutalocal
 
-  # EJERCICIO (fase 9): añade un job "deploy-staging" que, al hacer push a main,
-  # entre por SSH a tu EC2 de staging y ejecute scripts/deploy.sh.
-  # Guarda la llave SSH en GitHub → Settings → Secrets → Actions.
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  c-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C c-tools test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: La imagen de Docker se construye
+        run: docker build -t rutalocal:ci .
+
+  # ───── Despliegues (Fase 9) ─────
+  # Solo corren si definiste las variables en GitHub → Settings → Secrets and variables → Actions:
+  #   Variables: STAGING_HOST, PRODUCTION_HOST (la IP o dominio de cada EC2)
+  #   Secrets:   SSH_PRIVATE_KEY (el contenido de tu archivo .pem)
+  deploy-staging:
+    needs: [backend, frontend, c-tools, docker]
+    if: github.ref == 'refs/heads/main' && vars.STAGING_HOST != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://${{ vars.STAGING_HOST }}
+    concurrency: deploy-staging # nunca dos despliegues al mismo tiempo
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ vars.STAGING_HOST }}
+          username: ubuntu
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: cd ~/rutalocal && ./scripts/deploy.sh main
+
+  deploy-production:
+    needs: [backend, frontend, c-tools, docker]
+    if: startsWith(github.ref, 'refs/tags/v') && vars.PRODUCTION_HOST != ''
+    runs-on: ubuntu-latest
+    # En Settings → Environments → production activa "Required reviewers" para aprobar a mano
+    environment:
+      name: production
+      url: https://${{ vars.PRODUCTION_HOST }}
+    concurrency: deploy-production
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ vars.PRODUCTION_HOST }}
+          username: ubuntu
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: cd ~/rutalocal && ./scripts/deploy.sh ${{ github.ref_name }}

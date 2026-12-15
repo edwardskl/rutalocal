@@ -1,32 +1,39 @@
-// Punto de entrada del backend. Empieza aquí.
-import express from 'express';
-import { negociosRouter } from './routes/negocios.js';
+// Punto de entrada del servidor. Empieza a leer aquí.
+import { crearApp } from './app.js';
+import { config } from './config.js';
+import * as db from './db.js';
+import { migrar } from './migrar.js';
+import { sembrarSiVacio } from './semilla.js';
+import { iniciarWorker } from './cola.js';
+import { manejadores } from './trabajos.js';
+import { desconectarMongo } from './mongo.js';
 
-const app = express();
-app.use(express.json()); // Permite leer JSON en req.body
+// En desarrollo aplicamos migraciones y datos de ejemplo al arrancar.
+// En producción las corre scripts/deploy.sh (npm run migrate) ANTES de reiniciar el servidor.
+if (!config.esProduccion) {
+  await migrar();
+  await sembrarSiVacio();
+}
 
-// Ejemplo de HTTP headers: añadimos uno propio a todas las respuestas
-app.use((req, res, next) => {
-  res.set('X-App', 'RutaLocal');
-  console.log(`${req.method} ${req.url}`);
-  next();
+// Con PGlite solo un proceso puede abrir la base de datos, así que el worker corre aquí mismo.
+// Con Postgres real (Docker/EC2) el worker es un proceso aparte: npm run worker
+const workerAqui = db.usaPglite() || process.env.WORKER_EN_PROCESO === 'true';
+const detenerWorker = workerAqui ? iniciarWorker(manejadores) : null;
+
+const servidor = crearApp().listen(config.puerto, () => {
+  console.log(`📍 RutaLocal escuchando en http://localhost:${config.puerto} (${config.entorno})`);
+  if (workerAqui) console.log('⚙️  Worker de la cola corriendo dentro del servidor');
 });
 
-// 200 OK: el servidor está vivo
-app.get('/health', (req, res) => {
-  res.status(200).json({ ok: true, env: process.env.NODE_ENV ?? 'development' });
-});
-
-app.use('/api/negocios', negociosRouter);
-
-// 404 Not Found: ninguna ruta coincidió
-app.use((req, res) => res.status(404).json({ error: 'No encontrado' }));
-
-// 500 Internal Server Error: algo falló en nuestro código
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ error: 'Error interno' });
-});
-
-const port = process.env.PORT ?? 3000;
-app.listen(port, () => console.log(`RutaLocal escuchando en http://localhost:${port}`));
+// Apagado ordenado: Docker manda SIGTERM al detener el contenedor, y Ctrl+C manda SIGINT.
+// Terminamos las peticiones en curso y cerramos la base de datos antes de salir.
+for (const senal of ['SIGINT', 'SIGTERM']) {
+  process.once(senal, () => {
+    console.log(`\n${senal} recibido, apagando...`);
+    detenerWorker?.();
+    servidor.close(async () => {
+      await Promise.all([db.cerrar(), desconectarMongo()]);
+      process.exit(0);
+    });
+  });
+}
