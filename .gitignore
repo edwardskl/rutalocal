@@ -5,3 +5,5 @@ dist/
 backups/
 c-tools/haversine
 c-tools/*.o
+.pgdata*/
+backend/.pgdata*/
