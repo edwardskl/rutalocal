@@ -1,0 +1,10 @@
+# Lo que NO se copia a la imagen de Docker (igual que .gitignore, pero para Docker)
+**/node_modules
+**/.pgdata*
+frontend/dist
+.env
+.git
+backups
+c-tools
+docs
+api-collection

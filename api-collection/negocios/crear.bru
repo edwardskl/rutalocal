@@ -1,0 +1,24 @@
+meta {
+  name: Crear
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/negocios
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Panadería Sol",
+    "categoria": "tienda",
+    "lat": 19.43,
+    "lng": -99.13
+  }
+}
+
+docs {
+  201 + header Location. Sin sesión: 401. Sin nombre: 400.
+}

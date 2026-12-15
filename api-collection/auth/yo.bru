@@ -1,0 +1,15 @@
+meta {
+  name: Yo
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/auth/yo
+  body: none
+  auth: none
+}
+
+docs {
+  200 con tu usuario si hay cookie; 401 si no.
+}

@@ -1,258 +1,222 @@
 # 🗺️ RutaLocal: ruta de aprendizaje
 
-**El proyecto:** un directorio de negocios locales en un mapa. Cualquier persona ve los negocios en el mapa.
-Los dueños se registran, publican su negocio con fotos y pagan una suscripción "Destacado".
-El sistema les manda correos, avisa al equipo por Slack y respalda la base de datos cada noche.
+**El proyecto:** un directorio de negocios locales en un mapa. Cualquier persona ve los negocios.
+Los dueños se registran, publican su negocio con foto y pagan para aparecer "Destacados".
+El sistema manda correos, avisa al equipo por Slack y respalda la base de datos cada noche.
 
-**Regla de oro:** cada fase se hace en una **rama nueva** y entra a `main` solo mediante un **Pull Request**.
-Así practicas Git y GitHub desde el día 1 hasta el último.
+## Cómo usar este roadmap
 
-**Ritmo sugerido:** con 2 horas diarias, de 5 a 7 meses. No te saltes fases: cada una usa lo de la anterior.
+La mayor parte del código **ya está escrita y comentada en español**. Tu trabajo en cada fase es:
 
----
+1. 📖 **Leer** los archivos indicados hasta entender cada línea. Si algo no lo entiendes, investígalo o pregúntalo.
+2. 🧪 **Experimentar:** cambia cosas, rómpelas a propósito, pon breakpoints.
+3. ✍️ **Hacer** los ejercicios. Están en el código marcados con `EJERCICIO` y en [PENDIENTES.md](PENDIENTES.md).
 
-## Fase 0: Fundamentos (2-4 semanas)
+**Regla de oro:** cada ejercicio en su **rama**, y entra a `main` solo por **Pull Request**.
 
-Antes de tocar el proyecto aprende lo básico. Recursos gratis: [MDN Web Docs](https://developer.mozilla.org/es/), [javascript.info](https://es.javascript.info/), [The Odin Project](https://www.theodinproject.com/).
-
-- [ ] **HTML + CSS:** maqueta una página estática con flexbox y grid.
-- [ ] **JS:** variables, funciones, arrays, objetos, `async/await`, `fetch`.
-- [ ] **JSON:** entiende que es solo texto con forma de objeto (`JSON.stringify` / `JSON.parse`).
-- [ ] **Terminal / Bash:** `cd`, `ls`, `mkdir`, `cat`, `grep`, pipes `|`, redirección `>`.
-- [ ] **Git:** `init`, `add`, `commit`, `log`, `status`, `diff`.
-- [ ] **C, primera parte** (ver la sección [Lenguaje C](#lenguaje-c) más abajo).
-
-✅ **Listo cuando** puedas hacer una página con un botón que pida datos a una API pública con `fetch` y los muestre.
+**Ritmo sugerido:** con 2 horas diarias, de 3 a 5 meses.
+Leer código ajeno y entenderlo es exactamente lo que harás en tu primer trabajo.
 
 ---
 
-## Fase 1: Repositorio, ramas y Pull Requests (1 semana)
+## Fase 0: Fundamentos (2-4 semanas, antes de todo)
 
-Temas: *Git, Repository hosted in GitHub, Feature branch, Create/Review Pull Requests, Git hooks, Dependency management*
+Recursos gratis: [MDN](https://developer.mozilla.org/es/), [javascript.info](https://es.javascript.info/), [The Odin Project](https://www.theodinproject.com/).
 
-1. Crea un repositorio en GitHub y sube este proyecto:
-   ```bash
-   git init && git add . && git commit -m "Proyecto inicial"
-   git remote add origin git@github.com:TU_USUARIO/rutalocal.git
-   git push -u origin main
-   ```
-2. Activa el git hook: `git config core.hooksPath .githooks` (lee `.githooks/pre-commit`).
-3. En `backend/`, corre `npm install`. Fíjate que se crea `package-lock.json`: **súbelo a Git**.
-   Aprende la diferencia entre `npm install` y `npm ci`, y entre `dependencies` y `devDependencies`.
-4. Crea una rama: `git switch -c feature/put-delete-negocios`.
-5. Implementa el EJERCICIO de `backend/src/routes/negocios.js` (PUT y DELETE).
-6. Haz push y **abre un Pull Request** en GitHub. Mira cómo corre GitHub Actions (`.github/workflows/ci.yml`).
-7. **Revisión de PR:** pide a un amigo que revise tu PR, o revísalo tú mismo al día siguiente: deja comentarios en líneas concretas y usa "Request changes" / "Approve".
-8. Practica un conflicto a propósito: dos ramas que cambian la misma línea, y resuélvelo.
-
-✅ **Listo cuando** `main` solo reciba cambios por PR y protejas la rama (Settings → Branches → Require PR).
+- [ ] **HTML + CSS:** flexbox y grid.
+- [ ] **JS:** variables, funciones, arrays, objetos, `async/await`, `fetch`, módulos (`import`/`export`).
+- [ ] **JSON:** `JSON.stringify` / `JSON.parse`.
+- [ ] **Terminal:** `cd`, `ls`, `mkdir`, `cat`, `grep`, pipes `|`, redirección `>`.
+- [ ] **Git:** `add`, `commit`, `log`, `status`, `diff`, `switch -c`, `push`.
 
 ---
 
-## Fase 2: API con Node + Express + PostgreSQL (2-3 semanas)
+## Fase 1: Git, GitHub y Pull Requests
 
-Temas: *Backend nodejs express, PostgreSQL DB, DB migrations, ENV variables and secrets, HTTP Status codes, HTTP headers, JSON, Postman/Bruno, Docker*
+*Git · Repository in GitHub · Feature branch · Create/Review PRs · Git hooks · package.json / package-lock.json*
 
-1. **Docker:** instala Docker Desktop y levanta las bases de datos: `docker compose up -d postgres mongo`.
-   Aprende `docker ps`, `docker logs`, `docker exec -it <id> psql -U rutalocal`.
-2. **Variables de entorno:** `cp .env.example .env`. Entiende por qué `.env` está en `.gitignore`.
-3. **Migraciones:** `cd backend && npm run migrate`. Lee `src/migrate.js` línea por línea.
-   Luego crea tú `003_agregar_categoria.sql` (añade una columna `categoria`).
-   Regla: **nunca edites una migración ya aplicada**: crea una nueva.
-4. Cambia `routes/negocios.js` para que use `pool.query(...)` de `src/db.js` en vez del array en memoria.
-   Usa siempre parámetros `$1, $2` y nunca concatenes strings en SQL (busca "SQL injection").
-5. **Bruno o Postman:** crea una colección con todas las rutas (ver `api-collection/README.md`).
-6. **Status codes:** asegúrate de usar bien 200, 201, 204, 400, 401, 403, 404, 409, 500.
-7. **Headers:** observa `Content-Type`, `Location`, `Authorization`, `Cache-Control` en Bruno y en DevTools.
-8. Escribe tests reales en `backend/test/` (el hook y la CI los ejecutan).
+📖 Lee: [.githooks/pre-commit](.githooks/pre-commit), [backend/package.json](backend/package.json), [.gitignore](.gitignore), [.gitattributes](.gitattributes)
 
-✅ **Listo cuando** puedas crear, leer, editar y borrar negocios desde Bruno y los datos sobrevivan a reiniciar el servidor.
+✍️ Te toca:
+- [ ] `git config core.hooksPath .githooks` e intenta hacer commit de un `.env`: el hook lo bloquea.
+- [ ] Revisa el Pull Request `feature/fases-2-a-9`: lee los cambios archivo por archivo, deja comentarios en líneas concretas y apruébalo.
+- [ ] Explica con tus palabras: `dependencies` vs `devDependencies`, `npm install` vs `npm ci`, y para qué sirve el `^` en `"^5.3.0"`.
+- [ ] Provoca un conflicto de merge a propósito (dos ramas que cambian la misma línea) y resuélvelo.
+- [ ] Protege `main`: Settings → Branches → *Require a pull request*.
 
 ---
 
-## Fase 3: Frontend con Vite, HTMX y el mapa (2-3 semanas)
+## Fase 2: API con Express + PostgreSQL
 
-Temas: *Vite, CSS, JS, HTMX, Maplibre, Chrome dev tools, Chrome debugger, VSCode debugger (map files)*
+*Backend Node.js Express · PostgreSQL · DB migrations · ENV variables · HTTP status codes · HTTP headers · JSON · Postman/Bruno · Docker*
 
-1. Crea el frontend: `npm create vite@latest frontend -- --template vue` (o `react`, tú eliges).
-2. **Maplibre:** `npm install maplibre-gl`. Muestra un mapa y pon un marcador por cada negocio de tu API.
-   (Para el estilo del mapa puedes usar tiles gratuitos de OpenFreeMap o MapTiler).
-3. **Proxy de Vite:** en `vite.config.js` configura `server.proxy` para que `/api` vaya a `localhost:3000`.
-4. **HTMX:** crea una página pequeña aparte, `/admin`, servida por Express, que devuelva **HTML** (no JSON).
-   Una tabla de negocios con un botón "Borrar" que use `hx-delete` sin escribir JS. Compárala con Vue/React.
-5. **CSS:** diseño responsive (que se vea bien en el celular) con media queries.
-6. **Chrome DevTools:** aprende las pestañas Elements, Console, Network (mira status y headers), Application.
-7. **Depurar:** pon un `debugger;` en el frontend y mira cómo se detiene en Chrome.
-   Corre `npm run build` y abre `dist/`: el código está minificado. Activa `build.sourcemap: true` en Vite
-   y verás que Chrome te muestra tu código original. **Eso son los source maps (map files).**
-8. **VSCode debugger:** corre `npm run debug` en el backend y conéctate con "Attach to Node Process".
-   Pon breakpoints dentro de una ruta de Express.
+📖 Lee, en este orden:
+1. [backend/src/index.js](backend/src/index.js): el arranque
+2. [backend/src/config.js](backend/src/config.js): variables de entorno
+3. [backend/src/app.js](backend/src/app.js): middlewares, headers y manejo de errores (400, 404, 500, 502, 503)
+4. [backend/src/db.js](backend/src/db.js) y [backend/src/migrar.js](backend/src/migrar.js): Postgres y migraciones
+5. [backend/migrations/](backend/migrations/): los 4 archivos `.sql`, en orden
+6. [backend/src/routes/negocios.js](backend/src/routes/negocios.js): CRUD con validación (201, 400, 401, 403, 404, 501)
+7. [backend/test/negocios.test.js](backend/test/negocios.test.js): cómo se prueba una API
 
-✅ **Listo cuando** veas tus negocios en el mapa, y puedas detener la ejecución con un breakpoint en el front y en el back.
-
----
-
-## Fase 4: Autenticación (2 semanas)
-
-Temas: *Frontend authentication system, Local Storage and Cookies, HTTP headers, HTTP status codes*
-
-1. Rutas `POST /api/auth/registro`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/yo`.
-2. Guarda contraseñas con `bcrypt` (nunca en texto plano). La tabla `usuarios` ya existe en la migración 002.
-3. Al hacer login, manda una **cookie** `httpOnly`, `secure`, `sameSite=lax` con el token o la sesión.
-4. Experimento: guarda también algo en **localStorage** (por ejemplo el tema claro/oscuro) y entiende
-   por qué un token en localStorage es más vulnerable a XSS que una cookie `httpOnly`.
-5. En Vue/React: página de login, registro, rutas protegidas, y "cerrar sesión".
-6. Devuelve **401** si no hay sesión y **403** si hay sesión pero no tiene permiso (editar el negocio de otro).
-
-✅ **Listo cuando** solo el dueño pueda editar su negocio y puedas ver la cookie en DevTools → Application.
+✍️ Te toca:
+- [ ] **EJERCICIO:** implementar `DELETE /api/negocios/:id`.
+- [ ] Abre [api-collection/](api-collection/) en **Bruno** y lanza todas las peticiones. Mira status y headers de cada respuesta.
+- [ ] Crea la migración `005_...sql` que agregue una columna `telefono` a negocios, y úsala en la API.
+- [ ] Instala Docker Desktop, cambia `DATABASE_URL` en `.env` a Postgres real y corre `docker compose up -d postgres`. Conéctate con `docker compose exec postgres psql -U rutalocal` y haz consultas a mano.
+- [ ] Lee el [Dockerfile](Dockerfile): ¿por qué se copia `package.json` antes que el resto del código?
 
 ---
 
-## Fase 5: MongoDB y caché (1-2 semanas)
+## Fase 3: Frontend con Vite, Vue, MapLibre y HTMX
 
-Temas: *Mongo NoSQL DB, Caching and Caching invalidation*
+*Vite · CSS · JS · HTMX · MapLibre · Chrome DevTools · Chrome debugger · VSCode debugger (map files)*
 
-1. **MongoDB:** guarda las **reseñas** de los negocios (texto libre, estrellas, fotos opcionales). Usa `mongoose`.
-   Reflexiona: ¿por qué tiene sentido aquí un documento flexible y no una tabla?
-2. **Caché HTTP:** en `GET /api/negocios` manda `Cache-Control: public, max-age=60` y un `ETag`.
-   Observa en Network la respuesta **304 Not Modified**.
-3. **Caché en servidor:** guarda en memoria (un `Map`) el resultado de la lista de negocios.
-4. **Invalidación:** cuando alguien crea, edita o borra un negocio, **borra esa caché**. Prueba qué pasa si se te olvida.
+📖 Lee: [frontend/vite.config.js](frontend/vite.config.js) (proxy y source maps), [frontend/src/main.js](frontend/src/main.js), [frontend/src/router.js](frontend/src/router.js), [frontend/src/components/MapaNegocios.vue](frontend/src/components/MapaNegocios.vue), [frontend/src/views/MapaView.vue](frontend/src/views/MapaView.vue), [frontend/src/estilos.css](frontend/src/estilos.css), y el panel HTMX en [backend/src/routes/admin.js](backend/src/routes/admin.js)
 
-✅ **Listo cuando** puedas explicar con tus palabras "hay dos cosas difíciles en programación: nombrar cosas e invalidar la caché".
-
----
-
-## Fase 6: Correos y colas en Postgres (1-2 semanas)
-
-Temas: *Mail sending, Gmail, Postgres queues, i18n localization*
-
-1. **Gmail:** activa la verificación en 2 pasos y crea una "App Password". Ponla en `SMTP_PASS` del `.env`.
-2. Usa `nodemailer` para mandar un correo de bienvenida al registrarse.
-3. **Cola:** en vez de mandar el correo dentro de la petición, inserta una fila en la tabla `trabajos`.
-   Crea `backend/src/worker.js` que en un bucle tome trabajos con `FOR UPDATE SKIP LOCKED` (ver migración 002),
-   los ejecute, y los marque `hecho` o `error` (con reintentos).
-   ¿Por qué? Si Gmail tarda 5 segundos, el usuario no espera. Y si falla, se reintenta.
-4. **i18n:** en el frontend instala `vue-i18n` (o `react-i18next`). Archivos `es.json` y `en.json`.
-   Usa el campo `idioma` del usuario para que también los correos lleguen en su idioma.
-   Formatea fechas y precios con `Intl.DateTimeFormat` / `Intl.NumberFormat`.
-
-✅ **Listo cuando** apagues el worker, te registres, lo enciendas, y el correo llegue de todas formas.
+✍️ Te toca:
+- [ ] **EJERCICIO:** media query responsive en `estilos.css`.
+- [ ] Hazte admin (`npm run crear-admin -- tu@correo.com`), entra a `/admin`, busca y borra negocios. En Network observa que HTMX recibe **HTML**, no JSON.
+- [ ] **Chrome DevTools:** en Network, recarga el mapa y encuentra el request a `/api/negocios` que responde **304**.
+- [ ] **Chrome debugger:** en Sources, pon un breakpoint dentro de `cargar()` en `MapaView.vue`.
+- [ ] **Source maps:** `npm run build`, mira `dist/assets/*.js` (ilegible) y su `.map`. Con `.vscode/launch.json` → "Frontend: Chrome", tus breakpoints en `.vue` funcionan gracias a ellos.
+- [ ] **VSCode debugger:** F5 con "Backend: arrancar con depurador" y un breakpoint en una ruta.
 
 ---
 
-## Fase 7: Pagos, webhooks y Slack (2 semanas)
+## Fase 4: Autenticación
 
-Temas: *Stripe (Sandbox), Webhooks, Slack*
+*Frontend authentication system · Local Storage and Cookies · HTTP headers · 401 vs 403*
 
-1. Crea una cuenta de **Stripe** y quédate en modo **test** (claves `sk_test_...`).
-2. Usa **Stripe Checkout** para cobrar la suscripción "Destacado". Paga con la tarjeta de prueba `4242 4242 4242 4242`.
-3. **Webhooks:** crea `POST /api/webhooks/stripe`. Stripe te llama cuando un pago se completa.
-   - Verifica la firma con `STRIPE_WEBHOOK_SECRET` (si no, cualquiera podría falsificarlo).
-   - Para probar en local usa `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
-   - Responde 200 rápido y mete el trabajo pesado en tu cola (fase 6).
-   - Hazlo **idempotente**: si Stripe manda el mismo evento dos veces, no lo proceses dos veces.
-4. **Slack:** crea un workspace gratis, una app con "Incoming Webhook" y pon la URL en `SLACK_WEBHOOK_URL`.
-   Cada pago nuevo genera un trabajo `avisar_slack` que manda "💰 Nuevo negocio destacado: ...".
-   Fíjate en que aquí **tú** llamas al webhook de otro, y en Stripe **te llaman a ti**.
+📖 Lee: [backend/src/middleware/sesion.js](backend/src/middleware/sesion.js), [backend/src/routes/auth.js](backend/src/routes/auth.js), [frontend/src/sesion.js](frontend/src/sesion.js), [frontend/src/router.js](frontend/src/router.js) (la guardia), [frontend/src/tema.js](frontend/src/tema.js)
 
-✅ **Listo cuando** pagues con la tarjeta de prueba y el negocio aparezca destacado en el mapa, y llegue un mensaje a Slack.
+✍️ Te toca:
+- [ ] DevTools → Application → **Cookies**: encuentra `sesion` y fíjate en la columna HttpOnly. Escribe `document.cookie` en la consola: no aparece. ¿Por qué eso es bueno?
+- [ ] DevTools → Application → **Local Storage**: `tema` e `idioma`.
+- [ ] Copia el valor de la cookie y pégalo en [jwt.io](https://jwt.io). ¿Qué datos lleva? ¿Por qué no se puede falsificar?
+- [ ] Intenta editar el negocio de otro usuario desde Bruno: **403**. Sin cookie: **401**.
 
 ---
 
-## Fase 8: AWS: S3, EC2, respaldos y cron (2-3 semanas)
+## Fase 5: MongoDB y caché
 
-Temas: *S3 Storage, AWS EC2 Linux server, DB backup, Cron jobs, Bash scripts*
+*Mongo NoSQL DB · Caching and cache invalidation*
 
-> ⚠️ Activa una **alerta de presupuesto** en AWS Billing ANTES de crear nada. Usa la capa gratuita.
+📖 Lee: [backend/src/mongo.js](backend/src/mongo.js), [backend/src/routes/resenas.js](backend/src/routes/resenas.js), [backend/src/cache.js](backend/src/cache.js), y en `routes/negocios.js` busca `cache` y `Cache-Control`. En `app.js`, lee cómo se cachean los assets del frontend (`immutable`).
 
-1. **S3:** crea un bucket. Permite subir la foto del negocio usando una **URL prefirmada**
-   (el navegador sube directo a S3; tu servidor solo firma el permiso).
-2. **IAM:** crea un usuario con permisos *solo* para ese bucket. Nunca uses las llaves de la cuenta raíz.
-3. **EC2:** lanza una instancia Ubuntu (t3.micro). Conéctate por SSH. Instala Docker y Git.
-   Clona tu repo y levanta todo con `docker compose up -d`.
-4. **Respaldos:** lee `scripts/backup-db.sh`, complétalo para subir a S3, y prográmalo con **cron**:
-   `crontab -e` → `0 3 * * * /ruta/scripts/backup-db.sh >> /var/log/backup.log 2>&1`.
-   **Prueba restaurar un respaldo**: un respaldo que nunca restauraste no es un respaldo.
-5. Otro cron: un resumen semanal por correo a cada dueño ("tu negocio tuvo 23 visitas").
-6. **Bash:** escribe `scripts/deploy.sh` que haga `git pull`, `docker compose build`, corra migraciones y reinicie.
-
-✅ **Listo cuando** tu app esté en internet con una IP pública y haya respaldos de cada noche en S3.
+✍️ Te toca:
+- [ ] Configura MongoDB ([docs/SERVICIOS.md](docs/SERVICIOS.md)) y deja reseñas. Míralas con MongoDB Compass.
+- [ ] **EJERCICIO:** invalidar la caché en `PUT`. Antes, reprodúcelo: edita un negocio y mira que el mapa no cambia.
+- [ ] Cambia `Cache-Control` de la lista a `public, max-age=30` y observa qué pasa en Network. Regrésalo.
 
 ---
 
-## Fase 9: Staging y Producción + CI/CD (1-2 semanas)
+## Fase 6: Correos, colas e idiomas
 
-Temas: *Server with Staging and Production environments, GitHub Actions, ENV variables and secrets*
+*Mail sending · Gmail · Postgres queues · i18n localization*
 
-1. Crea **dos** EC2: `staging` y `production`, cada una con su propio `.env`, su propia base de datos y Stripe en modo test.
-2. Flujo de trabajo profesional:
-   - PR abierto → CI corre tests.
-   - Merge a `main` → GitHub Actions despliega **automáticamente a staging**.
-   - Crear un tag `v1.0.0` (o un "release") → despliega **a producción**.
-3. Guarda las llaves SSH y secretos en **GitHub Secrets**, nunca en el código.
-4. Usa **GitHub Environments** con aprobación manual para producción.
+📖 Lee: [backend/src/cola.js](backend/src/cola.js) (sobre todo `FOR UPDATE SKIP LOCKED`), [backend/src/trabajos.js](backend/src/trabajos.js), [backend/src/servicios/correo.js](backend/src/servicios/correo.js), [backend/src/correos/plantillas.js](backend/src/correos/plantillas.js), [frontend/src/i18n.js](frontend/src/i18n.js), [frontend/src/locales/](frontend/src/locales/)
 
-✅ **Listo cuando** puedas hacer un cambio, abrir un PR, mergearlo, verlo en staging, y con un tag pasarlo a producción, sin entrar a ningún servidor a mano.
+✍️ Te toca:
+- [ ] Configura Gmail ([docs/SERVICIOS.md](docs/SERVICIOS.md)) y regístrate: llega el correo de bienvenida.
+- [ ] Pon un `SMTP_PASS` incorrecto y regístrate. Mira en la tabla `trabajos` cómo se reintenta (`intentos`, `ultimo_error`, `ejecutar_en`).
+- [ ] **EJERCICIO:** traducir `resumen_semanal` al inglés.
+- [ ] Agrega un tercer idioma al frontend (por ejemplo `pt.json`).
 
 ---
 
-## Lenguaje C
+## Fase 7: Pagos, webhooks y Slack
 
-C te enseña cómo funciona la computadora por debajo (memoria, punteros, compilación).
-Hazlo **en paralelo** al resto, unas 3-4 horas por semana. Recurso: el libro *"C Programming: A Modern Approach"* (K. N. King) o el curso gratis **CS50 de Harvard** (semanas 1 a 5 son C).
+*Stripe (Sandbox) · Webhooks · Slack*
 
-Ejercicios conectados con RutaLocal, en la carpeta `c-tools/`:
+📖 Lee: [backend/src/routes/pagos.js](backend/src/routes/pagos.js), [backend/src/routes/webhooks.js](backend/src/routes/webhooks.js), [backend/test/webhooks.test.js](backend/test/webhooks.test.js), [backend/src/servicios/slack.js](backend/src/servicios/slack.js)
 
-1. **Compila y lee `haversine.c`.** `make && ./haversine 19.43 -99.13 19.42 -99.16`. Entiende `argc/argv`, `#include`, `-lm`, y el código de salida (`echo $?`).
-2. **Punteros:** escribe `void intercambiar(int *a, int *b)` e imprime direcciones de memoria con `%p`.
-3. **Structs y arrays:** define `struct Negocio { char nombre[64]; double lat, lng; }` y ordena un arreglo por distancia con `qsort`.
-4. **Archivos:** lee un CSV de negocios (`nombre,lat,lng`) con `fopen`/`fgets` y muestra los 5 más cercanos a un punto.
-5. **Memoria dinámica:** cambia el arreglo fijo por `malloc`/`realloc`/`free`. Ejecuta con `valgrind --leak-check=full` hasta tener 0 fugas.
-6. **Depurador:** usa `gdb ./haversine` (por eso compilamos con `-g`): `break`, `run`, `next`, `print`.
-7. **Reto final:** un analizador de logs en C que lea los logs de tu servidor Express y cuente peticiones por status code (200, 404, 500...).
-8. **Integración:** desde Node llama a tu programa con `child_process.execFile` para un endpoint `/api/negocios/cerca?lat=..&lng=..`.
+✍️ Te toca:
+- [ ] Configura Stripe y Slack ([docs/SERVICIOS.md](docs/SERVICIOS.md)) y haz un pago con `4242 4242 4242 4242`.
+- [ ] Reenvía el mismo evento desde el dashboard de Stripe y comprueba que **no** suma 30 días más (idempotencia).
+- [ ] **EJERCICIO:** pagos con OXXO (`async_payment_succeeded`), con su test.
+
+---
+
+## Fase 8: AWS, respaldos y cron
+
+*S3 Storage · AWS EC2 Linux · DB backup · Cron jobs · Bash scripts*
+
+📖 Lee: [backend/src/servicios/s3.js](backend/src/servicios/s3.js), [scripts/backup-db.sh](scripts/backup-db.sh), [scripts/restaurar-db.sh](scripts/restaurar-db.sh), [scripts/setup-ec2.sh](scripts/setup-ec2.sh), [scripts/crontab.example](scripts/crontab.example), [backend/src/resumen.js](backend/src/resumen.js), [docker-compose.prod.yml](docker-compose.prod.yml), [Caddyfile](Caddyfile)
+
+✍️ Te toca (guía completa en [docs/AWS.md](docs/AWS.md)):
+- [ ] Bucket S3 y subir la foto de un negocio.
+- [ ] EC2 de staging funcionando con HTTPS.
+- [ ] Respaldo diario con cron, y **restaurar uno** de prueba.
+- [ ] **EJERCICIO:** borrar respaldos locales viejos en `backup-db.sh`.
+
+---
+
+## Fase 9: Staging, producción y CI/CD
+
+*Server with Staging and Production environments · GitHub Actions · secrets*
+
+📖 Lee: [.github/workflows/ci.yml](.github/workflows/ci.yml), [scripts/deploy.sh](scripts/deploy.sh)
+
+✍️ Te toca:
+- [ ] Secrets y variables en GitHub ([docs/AWS.md](docs/AWS.md#4-despliegue-automático-con-github-actions)).
+- [ ] Merge a `main` → mira cómo se despliega solo a staging.
+- [ ] `git tag v1.0.0 && git push --tags` → aprueba → producción. 🎉
+
+---
+
+## Lenguaje C (en paralelo, 3-4 horas por semana)
+
+Recurso: **CS50 de Harvard** (gratis, semanas 1 a 5) o el libro *C Programming: A Modern Approach*.
+
+📖 Lee: [c-tools/README.md](c-tools/README.md), y luego `geo.h`, `geo.c`, `haversine.c` y `cercanos.c`.
+
+✍️ Te toca: `punteros.c`, gdb, valgrind y el reto de `logs.c` (detalles en el README de c-tools).
 
 ---
 
 ## Tabla de cobertura
 
-| Tema de tu lista | Fase |
+| Tema de tu lista | Dónde está en el proyecto |
 |---|---|
-| Git, Repository en GitHub, Feature branch, Create/Review PRs | 1 (y todas) |
-| Git hooks | 1 |
-| Dependency management (package.json / lock) | 1 |
-| Docker | 2, 8 |
-| Backend Node.js Express | 2 |
-| PostgreSQL, DB migrations | 2 |
-| ENV variables and secrets | 2, 9 |
-| HTTP status codes, HTTP headers, JSON | 2, 4, 5 |
-| Postman/Bruno | 2 |
-| Vite, CSS, JS | 3 |
-| HTMX | 3 |
-| Maplibre | 3 |
-| Chrome dev tools / debugger, VSCode debugger (map files) | 3 |
-| Frontend (Vue/React) authentication system | 4 |
-| Local Storage and Cookies | 4 |
-| Mongo NoSQL DB | 5 |
-| Caching and cache invalidation | 5 |
-| Mail sending, Gmail | 6 |
-| Postgres queues | 6 |
-| i18n localization | 6 |
-| Stripe sandbox, Webhooks | 7 |
-| Slack | 7 |
-| S3 Storage | 8 |
-| AWS EC2 Linux (staging y producción) | 8, 9 |
-| DB backup, Cron jobs, Bash scripts | 8 |
-| Server con staging y producción | 9 |
-| GitHub Actions | 1, 9 |
-| Lenguaje C | En paralelo |
+| Git, GitHub, feature branch, PRs | Todo el flujo de trabajo (Fase 1) |
+| Git hooks | `.githooks/pre-commit` |
+| Server con staging y producción | `docker-compose.prod.yml`, `scripts/deploy.sh`, `ci.yml` |
+| PostgreSQL, DB migrations | `db.js`, `migrar.js`, `migrations/` |
+| DB backup | `scripts/backup-db.sh`, `scripts/restaurar-db.sh` |
+| Docker | `Dockerfile`, `docker-compose.yml` |
+| GitHub Actions | `.github/workflows/ci.yml` |
+| Bash scripts | `scripts/*.sh` |
+| AWS EC2 | `scripts/setup-ec2.sh`, `docs/AWS.md` |
+| S3 Storage | `servicios/s3.js`, `MisNegociosView.vue` (subirFoto) |
+| Cron jobs | `scripts/crontab.example`, `cli/resumen-semanal.js` |
+| Webhooks | `routes/webhooks.js` (entrante), `servicios/slack.js` (saliente) |
+| Postgres queues | `cola.js`, `trabajos.js` |
+| CSS, JS | `frontend/src/` |
+| HTMX | `routes/admin.js` |
+| Vite | `frontend/vite.config.js` |
+| Stripe sandbox | `routes/pagos.js`, `routes/webhooks.js` |
+| i18n | `frontend/src/locales/`, `correos/plantillas.js` |
+| Chrome DevTools / debugger, VSCode debugger, map files | `.vscode/launch.json`, `build.sourcemap` |
+| ENV variables and secrets | `config.js`, `.env.example`, GitHub Secrets |
+| package.json / package-lock.json | `backend/` y `frontend/` |
+| Postman/Bruno | `api-collection/` |
+| Frontend (Vue) authentication | `frontend/src/sesion.js`, `router.js`, `LoginView.vue` |
+| Backend Node.js Express | `backend/src/` |
+| Mongo NoSQL DB | `mongo.js`, `routes/resenas.js` |
+| Mail sending, Gmail | `servicios/correo.js` |
+| MapLibre | `components/MapaNegocios.vue` |
+| Local Storage and Cookies | `tema.js`, `i18n.js` / `middleware/sesion.js` |
+| HTTP status codes, headers, JSON | `app.js`, `routes/*`, los tests |
+| Caching and cache invalidation | `cache.js`, ETag/304, assets `immutable` |
+| Slack | `servicios/slack.js` |
+| Lenguaje C | `c-tools/` |
 
 ---
 
 ## Consejos para conseguir el trabajo
 
-- **Commits pequeños y mensajes claros**: los reclutadores técnicos miran tu historial de Git.
-- **README con capturas y un link a la app en vivo**: es tu portafolio.
-- **Escribe un `DECISIONES.md`**: "usé Mongo para reseñas porque...". En la entrevista te preguntarán *por qué*.
-- Cuando te atores más de 30 minutos, pregunta (a un mentor, en un foro, o a una IA), pero **escribe tú el código**.
+- **Entiende cada línea:** en la entrevista te pedirán explicar tu proyecto. "Lo generó una IA" no es respuesta; "lo leí, lo rompí, lo arreglé y lo extendí" sí.
+- **Commits pequeños y mensajes claros:** los reclutadores técnicos miran tu historial de Git.
+- **README con capturas y el link a la app en vivo:** es tu portafolio.
+- **Escribe un `DECISIONES.md`:** te preguntarán *por qué*, no solo *qué*.

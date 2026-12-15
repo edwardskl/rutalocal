@@ -1,0 +1,39 @@
+{
+  // Depurador de VSCode (Fase 3). Ve a la pestaña "Run and Debug" (Ctrl+Shift+D),
+  // elige una configuración y presiona F5. Pon breakpoints haciendo clic a la izquierda del número de línea.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: arrancar con depurador",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/backend/src/index.js",
+      "cwd": "${workspaceFolder}/backend",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Backend: conectarse (npm run debug)",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Backend: depurar tests",
+      "type": "node",
+      "request": "launch",
+      "runtimeArgs": ["--test"],
+      "cwd": "${workspaceFolder}/backend",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // Primero corre "npm run dev" en frontend/. VSCode abre Chrome y, gracias a los source maps,
+      // los breakpoints que pongas en los archivos .vue se respetan.
+      "name": "Frontend: Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/frontend"
+    }
+  ]
+}

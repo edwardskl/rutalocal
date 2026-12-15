@@ -1,27 +1,53 @@
-# Levanta todo en local con:  docker compose up -d
+# Todo RutaLocal con Docker:  docker compose up -d --build
+# Abre http://localhost:3000. Logs: docker compose logs -f app worker
+#
+# En el servidor (EC2) se combina con docker-compose.prod.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 services:
   postgres:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: rutalocal
-      POSTGRES_PASSWORD: rutalocal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rutalocal}
       POSTGRES_DB: rutalocal
-    ports: ["5432:5432"]
+    # 127.0.0.1: solo accesible desde esta misma máquina, nunca desde internet
+    ports: ["127.0.0.1:5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rutalocal"]
+      interval: 5s
+      retries: 10
 
   mongo:
     image: mongo:7
-    ports: ["27017:27017"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:27017:27017"]
     volumes: [mongodata:/data/db]
 
-  backend:
-    build: ./backend
+  app:
+    build: .
+    restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: postgres://rutalocal:rutalocal@postgres:5432/rutalocal
+      # Dentro de Docker, los servicios se encuentran por su nombre ("postgres", "mongo")
+      DATABASE_URL: postgres://rutalocal:${POSTGRES_PASSWORD:-rutalocal}@postgres:5432/rutalocal
       MONGO_URL: mongodb://mongo:27017/rutalocal
     ports: ["3000:3000"]
-    depends_on: [postgres, mongo]
+    depends_on:
+      postgres: { condition: service_healthy }
+      mongo: { condition: service_started }
+
+  # El worker usa la misma imagen que la app, pero ejecuta otro comando
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["node", "src/cli/worker.js"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://rutalocal:${POSTGRES_PASSWORD:-rutalocal}@postgres:5432/rutalocal
+    depends_on:
+      postgres: { condition: service_healthy }
 
 volumes:
   pgdata:

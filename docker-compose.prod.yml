@@ -1,0 +1,27 @@
+# Ajustes para staging y producción (EC2). Se suma a docker-compose.yml.
+#
+# Caddy es un servidor web que se pone delante de la app y obtiene el certificado HTTPS
+# GRATIS y AUTOMÁTICO con Let's Encrypt. Solo necesita que tu dominio apunte a la IP del EC2.
+services:
+  app:
+    ports: !reset []           # la app ya no se expone directo: todo entra por Caddy
+    environment:
+      NODE_ENV: production
+
+  worker:
+    environment:
+      NODE_ENV: production
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMINIO: ${DOMINIO:?Define DOMINIO en el .env, ej. staging.rutalocal.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [app]
+
+volumes:
+  caddydata:

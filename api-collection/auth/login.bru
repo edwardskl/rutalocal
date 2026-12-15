@@ -1,0 +1,22 @@
+meta {
+  name: Login
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "prueba@ejemplo.com",
+    "password": "contrasena123"
+  }
+}
+
+docs {
+  200 con cookie. Prueba una contraseña mala: 401.
+}

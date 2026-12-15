@@ -1,0 +1,15 @@
+meta {
+  name: Listar
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/negocios?categoria=cafe
+  body: none
+  auth: none
+}
+
+docs {
+  Mira los headers de la respuesta: ETag y Cache-Control.
+}

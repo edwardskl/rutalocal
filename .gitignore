@@ -4,6 +4,8 @@ node_modules/
 dist/
 backups/
 c-tools/haversine
+c-tools/cercanos
+c-tools/logs
 c-tools/*.o
 .pgdata*/
 backend/.pgdata*/
